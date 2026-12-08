@@ -2,13 +2,16 @@ import Link from "next/link";
 import Container from "@/app/components/Container";
 import background from "/public/assets/crew/background-crew-desktop.jpg";
 import SafeImage from "@/app/components/SafeImage";
-import { AdUnit } from "@/app/components/AdUnit";
 import { fetchNews } from "@/app/api/fetchNews";
 import { FaRegClock, FaArrowRight, FaStar } from "react-icons/fa";
+import type { Metadata } from "next";
 
-export const metadata = {
+// The feed repeats other publishers' summaries, so it is a visitor feature
+// only: noindexed, left out of the sitemap and free of ads.
+export const metadata: Metadata = {
   title: "Space News | Latest Headlines | Space Googles",
   description: "The latest space news headlines curated from leading outlets — launches, discoveries, missions, and more.",
+  robots: { index: false, follow: true },
 };
 
 // Optional: Enable caching/ISR by setting a revalidation time
@@ -105,13 +108,8 @@ export default async function News() {
           </div>
         )}
 
-        {/* Horizontal Ad Unit */}
-        <div className="py-2">
-          <AdUnit slotId="6751816617" format="horizontal" />
-        </div>
-
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 animate-in fade-in slide-in-from-bottom-8 duration-1000">
-          {remainingNews.map((item, index) => {
+          {remainingNews.map((item) => {
             const date = new Date(item.published_at).toLocaleDateString(
               undefined,
               {
@@ -122,63 +120,47 @@ export default async function News() {
             );
 
             return (
-              <div key={item.id} className="contents">
-                <div className="glass-card group flex flex-col h-full hover:bg-white/5 transition-all duration-500 rounded-[32px] border border-white/5 hover:border-white/20 p-2">
-                  <div className="relative h-64 w-full overflow-hidden rounded-[24px]">
-                    <SafeImage
-                      src={item.image_url}
-                      unoptimized
-                      className="object-cover w-full h-full transition-transform duration-700 group-hover:scale-110"
-                      width={500}
-                      height={300}
-                      alt={item.title}
-                      fallbackSrc="/assets/crew/background-crew-desktop.jpg"
-                    />
-                    <div className="absolute top-4 left-4 glass px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase border border-white/10">
-                      {item.news_site}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col flex-grow p-6 space-y-4">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-[10px] text-nebula-blue/60 font-Barlow uppercase tracking-widest">
-                        <FaRegClock />
-                        {date}
-                      </div>
-                      <h2 className="text-2xl font-Bellefair leading-tight group-hover:text-glow transition-all">
-                        {item.title}
-                      </h2>
-                    </div>
-
-                    <p className="text-nebula-blue font-Barlow text-sm line-clamp-3 opacity-70">
-                      {item.summary}
-                    </p>
-
-                    <div className="pt-4 mt-auto">
-                      <Link
-                        href={`/news/${item.id}`}
-                        className="inline-flex items-center gap-3 text-white font-Barlow-Condensed tracking-[2px] uppercase text-xs hover:text-nebula-blue transition-all"
-                      >
-                        EXPLORE REPORT
-                        <FaArrowRight className="text-[10px]" />
-                      </Link>
-                    </div>
+              <div key={item.id} className="glass-card group flex flex-col h-full hover:bg-white/5 transition-all duration-500 rounded-[32px] border border-white/5 hover:border-white/20 p-2">
+                <div className="relative h-64 w-full overflow-hidden rounded-[24px]">
+                  <SafeImage
+                    src={item.image_url}
+                    unoptimized
+                    className="object-cover w-full h-full transition-transform duration-700 group-hover:scale-110"
+                    width={500}
+                    height={300}
+                    alt={item.title}
+                    fallbackSrc="/assets/crew/background-crew-desktop.jpg"
+                  />
+                  <div className="absolute top-4 left-4 glass px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase border border-white/10">
+                    {item.news_site}
                   </div>
                 </div>
 
-                {/* Render a Square Ad natively inside the grid every 5 articles */}
-                {(index + 1) % 5 === 0 && (
-                  <div className="glass-card flex flex-col h-full justify-center items-center rounded-[32px] border border-white/5 p-4 min-h-[400px]">
-                    <p className="text-[10px] text-white/30 uppercase tracking-widest mb-4 font-Barlow-Condensed">
-                      Sponsored Content
-                    </p>
-                    <AdUnit 
-                      slotId="8998706007" 
-                      format="fluid" 
-                      layoutKey="-54+d8+26-ke+ns" 
-                    />
+                <div className="flex flex-col flex-grow p-6 space-y-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 text-[10px] text-nebula-blue/60 font-Barlow uppercase tracking-widest">
+                      <FaRegClock />
+                      {date}
+                    </div>
+                    <h2 className="text-2xl font-Bellefair leading-tight group-hover:text-glow transition-all">
+                      {item.title}
+                    </h2>
                   </div>
-                )}
+
+                  <p className="text-nebula-blue font-Barlow text-sm line-clamp-3 opacity-70">
+                    {item.summary}
+                  </p>
+
+                  <div className="pt-4 mt-auto">
+                    <Link
+                      href={`/news/${item.id}`}
+                      className="inline-flex items-center gap-3 text-white font-Barlow-Condensed tracking-[2px] uppercase text-xs hover:text-nebula-blue transition-all"
+                    >
+                      EXPLORE REPORT
+                      <FaArrowRight className="text-[10px]" />
+                    </Link>
+                  </div>
+                </div>
               </div>
             );
           })}
