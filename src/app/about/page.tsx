@@ -1,7 +1,8 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import Container from "@/app/components/Container";
-import { FaSatellite, FaRocket, FaGlobeAsia, FaNewspaper } from "react-icons/fa";
+import { FaSatellite, FaRocket, FaGlobeAsia, FaNewspaper, FaBookOpen } from "react-icons/fa";
+import { PUBLISHED_GUIDES } from "@/app/(routes)/guides/content";
 
 export const revalidate = false;
 
@@ -23,7 +24,7 @@ const features = [
     icon: FaSatellite,
     title: "ISS Live Tracking",
     description:
-      "Follow the International Space Station in real time. We pull live telemetry data to show you the ISS's exact position, velocity, and next visible pass over your region — updated every 30 seconds.",
+      "Follow the International Space Station in real time: its current position, speed and altitude, plus its predicted ground track for the next 24 hours and the crew on board.",
   },
   {
     icon: FaRocket,
@@ -41,8 +42,19 @@ const features = [
     icon: FaNewspaper,
     title: "Space News Feed",
     description:
-      "The latest headlines from the world's leading space journalism outlets, curated and presented with mission context. We add editorial commentary linking news stories to the live data you see on the dashboard.",
+      "The latest headlines from leading space news outlets, each with a short summary and a link to the full story at its source. When a story is about a specific launch, we show that mission's details alongside it.",
   },
+  // Only mention guides once there are guides to read.
+  ...(PUBLISHED_GUIDES.length > 0
+    ? [
+        {
+          icon: FaBookOpen,
+          title: "Guides",
+          description:
+            "Plain-English guides written for skywatchers in the UK, each linking to the live data it explains.",
+        },
+      ]
+    : []),
 ];
 
 const dataSources = [

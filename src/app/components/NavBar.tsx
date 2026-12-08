@@ -4,13 +4,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import Container from "./Container";
-import { navigation } from "../utils/navbar.utils";
+import { getNavigation } from "../utils/navbar.utils";
 import { classNames } from "../utils/classNames";
 import { IoMdClose } from "react-icons/io";
 import { GiHamburgerMenu } from "react-icons/gi";
 import HomeLogo from "../../../public/assets/logo.svg";
 
-export const Navbar = () => {
+export const Navbar = ({ showGuides = false }: { showGuides?: boolean }) => {
+  const navigation = getNavigation(showGuides);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();

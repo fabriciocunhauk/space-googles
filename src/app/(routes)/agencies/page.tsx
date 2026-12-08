@@ -9,6 +9,10 @@ export const metadata: Metadata = {
   description:
     "A directory of the world's major space agencies and launch providers — NASA, ESA, SpaceX, Roscosmos, JAXA, CNSA and more, with real profile data on founding, leadership and active launch vehicles.",
   alternates: { canonical: "https://space-googles.co.uk/agencies" },
+  // Agency descriptions come from Launch Library (mostly Wikipedia text), so
+  // keep this page out of Google's index until they are rewritten in our own
+  // words. Remove this line (and add the page back to sitemap.ts) then.
+  robots: { index: false, follow: true },
 };
 
 // ISR: revalidate every 24 hours — agency profiles change rarely

@@ -9,6 +9,10 @@ export const metadata: Metadata = {
   description:
     "Every crewed space station ever flown — from Salyut and Skylab to Mir, Tiangong and the ISS. Status, orbit, ownership and active expeditions for each.",
   alternates: { canonical: "https://space-googles.co.uk/stations" },
+  // Station descriptions come from Launch Library (mostly Wikipedia text), so
+  // keep this page out of Google's index until they are rewritten in our own
+  // words. Remove this line (and add the page back to sitemap.ts) then.
+  robots: { index: false, follow: true },
 };
 
 // ISR: revalidate every 6 hours

@@ -3,9 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/app/components/Container";
 import SafeImage from "@/app/components/SafeImage";
-import { AdUnit } from "@/app/components/AdUnit";
-import { fetchNews, NEWS_STATIC_POOL_LIMIT } from "@/app/api/fetchNews";
-import { fetchNewsById } from "@/app/api/fetchNewsById";
+import { fetchNews, NEWS_ARTICLE_WINDOW } from "@/app/api/fetchNews";
 import { NewsArticle } from "@/app/api/newsTypes";
 import { fetchLaunchById, LaunchDetail } from "@/app/api/fetchLaunchById";
 import { CATEGORY_BACKGROUND, classifyCategory } from "../categoryBackground";
@@ -16,48 +14,42 @@ import {
   FaArrowRight,
 } from "react-icons/fa";
 
+// These pages repeat other publishers' summaries, so they are kept for
+// visitors only: noindexed, left out of the sitemap and free of ads (AdSense
+// treats copied feed content as low-value). Only the latest
+// NEWS_ARTICLE_WINDOW articles get a page; older ids return 404.
 export const revalidate = 3600;
+// Articles published after the last build still open, as long as they are
+// inside the window.
 export const dynamicParams = true;
 
 type Props = { params: { id: string } };
 
-// Single pinned fetch (revalidate: false) shared by generateStaticParams,
-// generateMetadata and the page body, so all three always agree on exactly
-// the same 48-article set for ids inside the pool.
-const getArticlePool = (): Promise<NewsArticle[]> => fetchNews(NEWS_STATIC_POOL_LIMIT, false);
-
 export async function generateStaticParams() {
-  const articles = await getArticlePool();
+  const articles = await fetchNews(NEWS_ARTICLE_WINDOW);
   return articles.map((a) => ({ id: String(a.id) }));
 }
 
-// Resolves an id against the pinned pool first, falling back to a live
-// per-id fetch for ids outside it — e.g. dynamicParams-generated pages, or
-// any id the build-time pool missed because the news API was unavailable
-// during that particular build. Also resolves the related-launch data and
-// the substantive-content signal shared by generateMetadata and the page.
-async function resolveArticle(id: string): Promise<{
-  article: NewsArticle;
-  relatedLaunch: LaunchDetail | null;
-  hasSubstantiveContent: boolean;
-} | null> {
-  const pool = await getArticlePool();
-  const article = pool.find((a) => String(a.id) === id) ?? (await fetchNewsById(id));
-  if (!article) return null;
+async function getRecentArticles(): Promise<NewsArticle[]> {
+  const articles = await fetchNews(NEWS_ARTICLE_WINDOW);
+  // An empty list means the news API is down, not that every article is
+  // gone: throw so ISR keeps serving the last good version instead of
+  // caching a 404 for an hour.
+  if (articles.length === 0) throw new Error("News feed unavailable");
+  return articles;
+}
 
-  const primaryLaunchId = article.launches?.[0]?.launch_id ?? null;
-  const relatedLaunch = primaryLaunchId ? await fetchLaunchById(primaryLaunchId) : null;
-
-  const summaryWordCount = article.summary.split(/\s+/).filter(Boolean).length;
-  const hasSubstantiveContent = Boolean(relatedLaunch) || summaryWordCount >= 40;
-
-  return { article, relatedLaunch, hasSubstantiveContent };
+async function findArticle(id: string): Promise<NewsArticle | null> {
+  const articles = await getRecentArticles();
+  return articles.find((a) => String(a.id) === id) ?? null;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const resolved = await resolveArticle(params.id);
-  if (!resolved) return { title: "Article Not Found | Space Googles" };
-  const { article, hasSubstantiveContent } = resolved;
+  const article = await findArticle(params.id);
+  // Called here as well as in the page: metadata resolves before the
+  // response starts streaming, so this is what makes the status a real 404
+  // rather than a 200 showing the not-found screen.
+  if (!article) notFound();
   return {
     title: `${article.title} | Space Googles`,
     description: article.summary,
@@ -69,20 +61,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       publishedTime: article.published_at,
     },
-    // Thin aggregator pages (no linked launch, short summary) are kept live
-    // for visitors but excluded from Google's index — see sitemap.ts for
-    // the matching exclusion.
-    robots: hasSubstantiveContent ? undefined : { index: false, follow: true },
+    robots: { index: false, follow: true },
   };
 }
 
 export default async function ArticlePage({ params }: Props) {
-  const resolved = await resolveArticle(params.id);
-  if (!resolved) notFound();
-  const { article, relatedLaunch, hasSubstantiveContent } = resolved;
+  const article = await findArticle(params.id);
+  if (!article) notFound();
 
-  const allArticles = await getArticlePool();
-  const related: NewsArticle[] = allArticles
+  const primaryLaunchId = article.launches?.[0]?.launch_id ?? null;
+  const relatedLaunch: LaunchDetail | null = primaryLaunchId
+    ? await fetchLaunchById(primaryLaunchId)
+    : null;
+
+  const related: NewsArticle[] = (await getRecentArticles())
     .filter((a) => String(a.id) !== params.id)
     .slice(0, 3);
 
@@ -229,11 +221,6 @@ export default async function ArticlePage({ params }: Props) {
                 <FaArrowRight className="text-[10px]" />
               </Link>
             </div>
-          )}
-
-          {/* AdSense in-article — skipped on the thinnest pages (no linked launch + very short summary) */}
-          {hasSubstantiveContent && (
-            <AdUnit slotId="9298088908" layout="in-article" format="fluid" />
           )}
 
           {/* External Link */}

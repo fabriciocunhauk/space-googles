@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { fetchWithTimeout } from "./utils/fetchWithTimeout";
 import { Button } from "./components/Button";
 import Container from "./components/Container";
@@ -415,10 +416,11 @@ export default async function Home() {
                 </h2>
               </div>
               <div className="space-y-4">
-                {news.slice(0, 3).map((n: any, i: number) => (
-                  <div
-                    key={i}
-                    className="glass p-6 rounded-2xl border border-white/5 hover:bg-white/5 transition-colors group cursor-pointer"
+                {news.slice(0, 3).map((n: any) => (
+                  <Link
+                    key={n.id}
+                    href={`/news/${n.id}`}
+                    className="block glass p-6 rounded-2xl border border-white/5 hover:bg-white/5 transition-colors group"
                   >
                     <p className="text-[10px] text-nebula-blue font-Barlow-Condensed uppercase mb-2">
                       {n.news_site}
@@ -429,13 +431,8 @@ export default async function Home() {
                     <p className="text-xs text-white/50 line-clamp-2">
                       {n.summary}
                     </p>
-                  </div>
+                  </Link>
                 ))}
-                
-                {/* Square Ad Unit */}
-                <div className="pt-4">
-                  <AdUnit slotId="7823252910" format="rectangle" />
-                </div>
               </div>
             </div>
           </div>
