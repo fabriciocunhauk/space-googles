@@ -2,11 +2,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import Container from "./Container";
-import { navigation } from "../utils/navbar.utils";
+import { getNavigation } from "../utils/navbar.utils";
 import HomeLogo from "../../../public/assets/logo.svg";
-import { FaGithub, FaSatellite } from "react-icons/fa";
+import { FaGithub, FaSatellite, FaArrowRight } from "react-icons/fa";
 
-const Footer = () => {
+const Footer = ({ showGuides = false }: { showGuides?: boolean }) => {
+  const navigation = getNavigation(showGuides);
   return (
     <footer className="relative bg-black pt-24 pb-12 overflow-hidden border-t border-white/5">
       {/* Background Glow */}
@@ -44,27 +45,23 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Live Status Widget */}
+          {/* ISS tracker link — the footer is static, so it links to the live
+              data rather than showing numbers that would go stale. */}
           <div className="space-y-8">
             <h4 className="text-xs font-Barlow-Condensed tracking-[2px] text-white uppercase">Live from Orbit</h4>
-            <div className="glass p-6 rounded-2xl border border-white/10 space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <div className="w-2 h-2 rounded-full bg-green-500 animate-ping absolute inset-0" />
-                  <div className="w-2 h-2 rounded-full bg-green-500 relative" />
-                </div>
-                <span className="text-[10px] text-white/80 font-bold uppercase tracking-widest">Ground Station Active</span>
+            <Link
+              href="/crew"
+              className="block glass p-6 rounded-2xl border border-white/10 hover:border-white/20 hover:bg-white/5 transition-all space-y-3 group"
+            >
+              <div className="flex items-center gap-2 text-white text-sm font-Barlow">
+                <FaSatellite className="text-xs text-nebula-blue" />
+                <span>Track the ISS live</span>
+                <FaArrowRight className="text-[10px] transition-transform group-hover:translate-x-1" />
               </div>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-nebula-blue/60 text-xs">
-                  <FaSatellite className="text-[10px]" />
-                  <span>Next ISS Transit: 12m 45s</span>
-                </div>
-                <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
-                  <div className="w-1/3 h-full bg-accent-gold" />
-                </div>
-              </div>
-            </div>
+              <p className="text-nebula-blue/60 text-xs font-Barlow leading-relaxed">
+                See where the station is right now, who&apos;s on board and its path for the next 24 hours.
+              </p>
+            </Link>
           </div>
 
         </div>
